@@ -1,0 +1,94 @@
+// Renovate configuration for cratedb-examples.
+// https://docs.renovatebot.com/configuration-options/
+//
+// Goals: keep daily signals about upstream changes, but with far fewer pull
+// requests than Dependabot produced. Renovate creates one PR per package across
+// all example directories, and `widen` leaves `>=` lower bounds alone.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+
+  extends: ["config:recommended"],
+
+  // Only widen version ranges (`<2.1` -> `<2.2`); never raise lower bounds.
+  // Raising lower bounds breaks examples on older Python versions in the CI matrix.
+  rangeStrategy: "widen",
+
+  // Daily, so regressions from upstream releases surface early.
+  schedule: ["* 2-5 * * *"],
+  timezone: "Europe/Berlin",
+
+  prConcurrentLimit: 10,
+  prHourlyLimit: 4,
+  minimumReleaseAge: "7 days",
+
+  // Central triage surface: everything pending is visible in one issue, without
+  // each item having to become a pull request first.
+  dependencyDashboard: true,
+  dependencyDashboardTitle: "Dependency Dashboard",
+
+  labels: ["dependencies"],
+
+  packageRules: [
+    // One PR each instead of one per package.
+    { matchPackageNames: ["llama-index**"], groupName: "llama-index" },
+    { matchPackageNames: ["langchain**", "langgraph**"], groupName: "langchain" },
+    { matchPackageNames: ["org.jooq:**"], groupName: "jooq" },
+    { matchPackageNames: ["org.slf4j:**"], groupName: "slf4j" },
+    { matchManagers: ["github-actions"], groupName: "github-actions" },
+    { matchManagers: ["dockerfile", "docker-compose"], groupName: "container images" },
+    { matchPackageNames: ["pytest**", "coverage**"], groupName: "python test tooling" },
+
+    // Keep go.mod / go.sum tidy after updates.
+    { matchManagers: ["gomod"], postUpdateOptions: ["gomodTidy"] },
+
+    // CrateDB's own packages: no minimum age, so we learn about breakage first.
+    // Must come after the generic groups above, because later rules win and
+    // `crate/crate` would otherwise end up in the "container images" group.
+    {
+      matchPackageNames: [
+        "crate",
+        "crash",
+        "cr8",
+        "sqlalchemy-cratedb",
+        "cratedb-toolkit",
+        "dlt-cratedb",
+        "pueblo",
+        "crate/crate",
+      ],
+      minimumReleaseAge: "0 days",
+      groupName: "cratedb",
+    },
+
+    // Apache Superset 6.1.0 is incompatible with flask-caching 2.5.0,
+    // see `application/apache-superset/requirements.txt`.
+    {
+      matchFileNames: ["application/apache-superset/**"],
+      matchPackageNames: ["flask-caching"],
+      enabled: false,
+    },
+
+    // Re-enable when they have CI.
+    {
+      matchFileNames: ["framework/flink/kafka-jdbcsink-python/**"],
+      enabled: false,
+    },
+
+    // Examples without regular CI coverage: updates wait for approval on the Dashboard.
+    {
+      matchFileNames: [
+        "operation/periodic-task/**",
+        "topic/chatbot/**",
+        "topic/serverless/**",
+        "notebook/marimo/**",
+        "framework/graphene/**",
+      ],
+      dependencyDashboardApproval: true,
+    },
+
+    // Major updates always get a human first.
+    {
+      matchUpdateTypes: ["major"],
+      dependencyDashboardApproval: true,
+    },
+  ],
+}
