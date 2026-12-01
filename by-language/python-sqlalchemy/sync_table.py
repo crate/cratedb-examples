@@ -5,14 +5,18 @@ About
 Example program to demonstrate how to connect to CrateDB using its SQLAlchemy
 dialect, and exercise a few basic examples using the low-level table API.
 
-Both the HTTP driver based on `urllib3`, and the PostgreSQL driver based on
-`psycopg` are exercised. The corresponding SQLAlchemy dialect identifiers are::
+Both the HTTP driver, and the PostgreSQL driver `psycopg` are exercised.
+The corresponding SQLAlchemy connection strings are::
 
     # CrateDB HTTP API on port 4200
-    crate+urllib3://localhost:4200/doc
+    crate://localhost:4200
 
     # PostgreSQL protocol on port 5432
     crate+psycopg://crate@localhost:5432/doc
+
+The `crate+psycopg://` dialect is experimental. It needs the `psycopg` extra::
+
+    pip install 'sqlalchemy-cratedb[psycopg]'
 
 Synopsis
 ========
@@ -22,13 +26,13 @@ Synopsis
     docker run --rm -it --publish=4200:4200 --publish=5432:5432 crate
 
     # Use HTTP API
-    python sync_table.py urllib3
+    python sync_table.py http
 
     # Use PostgreSQL protocol
     python sync_table.py psycopg
 
     # Use with both variants
-    python sync_table.py urllib3 psycopg
+    python sync_table.py http psycopg
 
 """
 import sys
@@ -37,10 +41,15 @@ from functools import lru_cache
 
 import sqlalchemy as sa
 
+DSN = {
+    "http": "crate://localhost:4200",
+    "psycopg": "crate+psycopg://crate@localhost:5432/doc",
+}
+
 
 class SynchronousTableExample:
     """
-    Demonstrate the CrateDB SQLAlchemy dialect with the `urllib3` and `psycopg` drivers.
+    Demonstrate the CrateDB SQLAlchemy dialect with the HTTP and `psycopg` drivers.
     """
 
     def __init__(self, dsn: str):
@@ -52,7 +61,7 @@ class SynchronousTableExample:
         """
         Provide an SQLAlchemy engine object.
         """
-        return sa.create_engine(self.dsn, isolation_level="AUTOCOMMIT", echo=True)
+        return sa.create_engine(self.dsn, echo=True)
 
     @property
     @lru_cache
@@ -64,10 +73,7 @@ class SynchronousTableExample:
         return sa.Table(
             "testdrive",
             metadata,
-            # TODO: When omitting `autoincrement`, SA's DDL generator will use `SERIAL`.
-            #       (psycopg.errors.InternalError_) Cannot find data type: serial
-            #       This is probably one more thing to redirect to the CrateDialect.
-            sa.Column("x", sa.Integer, primary_key=True, autoincrement=False),
+            sa.Column("x", sa.Integer, primary_key=True),
             sa.Column("y", sa.Integer),
         )
 
@@ -76,7 +82,7 @@ class SynchronousTableExample:
         Run the whole recipe, returning the result from the "read" step.
         """
         self.create()
-        self.insert(sync=True)
+        self.insert()
         return self.read()
 
     def create(self):
@@ -86,25 +92,21 @@ class SynchronousTableExample:
         self.table.drop(bind=self.engine, checkfirst=True)
         self.table.create(bind=self.engine)
 
-    def insert(self, sync: bool = False):
+    def insert(self):
         """
-        Write data from the database, taking CrateDB-specific `REFRESH TABLE` into account.
+        Write data to the database, taking CrateDB-specific `REFRESH TABLE` into account.
         """
-        with self.engine.begin() as session:
-            stmt = self.table.insert().values(x=1, y=42)
-            session.execute(stmt)
-            stmt = self.table.insert().values(x=2, y=42)
-            session.execute(stmt)
-            if sync and self.dsn.startswith("crate"):
-                session.execute(sa.text("REFRESH TABLE testdrive;"))
+        with self.engine.connect() as connection:
+            connection.execute(self.table.insert(), [{"x": 1, "y": 42}, {"x": 2, "y": 42}])
+            connection.execute(sa.text("REFRESH TABLE testdrive"))
 
     def read(self):
         """
         Read data from the database.
         """
-        with self.engine.begin() as session:
-            cursor = session.execute(sa.text("SELECT * FROM testdrive;"))
-            return cursor.fetchall()
+        with self.engine.connect() as connection:
+            result = connection.execute(sa.select(self.table).order_by(self.table.c.x))
+            return result.fetchall()
 
     def reflect(self):
         """
@@ -121,6 +123,7 @@ class SynchronousTableExample:
         print(f"Columns:     {reflected_table.columns}")
         print(f"Constraints: {reflected_table.constraints}")
         print(f"Primary key: {reflected_table.primary_key}")
+        return reflected_table
 
     @staticmethod
     def trace():
@@ -142,21 +145,20 @@ def run_example(dsn: str):
     # It also includes a catalog inquiry at `table.drop(checkfirst=True)`.
     result = example.run()
     print(result)
+    assert result == [(1, 42), (2, 42)], result
 
     # Reflect the table schema.
-    # example.reflect()
+    reflected_table = example.reflect()
+    assert [column.name for column in reflected_table.columns] == ["x", "y"]
+
+    example.engine.dispose()
 
 
 def run_drivers(drivers: t.List[str]):
     for driver in drivers:
-        if driver == "urllib3":
-            dsn = "crate+urllib3://localhost:4200/doc"
-        elif driver == "psycopg":
-            dsn = "crate+psycopg://crate@localhost:5432/doc"
-        else:
+        if driver not in DSN:
             raise ValueError(f"Unknown driver: {driver}")
-
-        run_example(dsn)
+        run_example(DSN[driver])
 
 
 if __name__ == "__main__":

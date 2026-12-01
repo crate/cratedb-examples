@@ -27,20 +27,30 @@ def test_insert_efficient_unknown(capfd):
     out, err = capfd.readouterr()
     assert "ValueError: Unknown variant: unknown" in err
 
-# TODO: Remove skip when psycopg/asyncpg dialect is released in sqlalchemy-cratedb
-@pytest.mark.skip(reason="psycopg/asyncpg dialect not yet in released sqlalchemy-cratedb")
+
 def test_sync_table():
-    cmd = "time python sync_table.py urllib3 psycopg"
+    cmd = "time python sync_table.py http psycopg"
     run(cmd)
 
 
-@pytest.mark.skip(reason="psycopg/asyncpg dialect not yet in released sqlalchemy-cratedb")
 def test_async_table():
-    cmd = "time python async_table.py psycopg asyncpg"
+    cmd = "time python async_table.py psycopg"
     run(cmd)
 
 
-@pytest.mark.skip(reason="psycopg/asyncpg dialect not yet in released sqlalchemy-cratedb")
 def test_async_streaming():
-    cmd = "time python async_streaming.py psycopg asyncpg"
+    cmd = "time python async_streaming.py psycopg"
     run(cmd)
+
+
+def test_async_orm():
+    cmd = "time python async_orm.py psycopg"
+    run(cmd)
+
+
+def test_async_unknown_driver(capfd):
+    cmd = "time python async_table.py asyncpg"
+    with pytest.raises(subprocess.CalledProcessError):
+        run(cmd)
+    out, err = capfd.readouterr()
+    assert "ValueError: Unknown driver: asyncpg" in err
