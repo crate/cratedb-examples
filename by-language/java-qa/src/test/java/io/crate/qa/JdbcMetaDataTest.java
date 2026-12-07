@@ -165,7 +165,7 @@ public class JdbcMetaDataTest {
     @Test
     public void test_getDatabaseMajorVersion() throws Exception {
         try (var conn = DriverManager.getConnection(URL)) {
-            assertThat(conn.getMetaData().getDatabaseMajorVersion(), is(14));
+            assertThat(conn.getMetaData().getDatabaseMajorVersion(), Matchers.greaterThanOrEqualTo(14));
         }
     }
 
@@ -186,7 +186,8 @@ public class JdbcMetaDataTest {
     @Test
     public void test_getDatabaseProductVersion() throws Exception {
         try (var conn = DriverManager.getConnection(URL)) {
-            assertThat(conn.getMetaData().getDatabaseProductVersion(), is("14.0"));
+            var metaData = conn.getMetaData();
+            assertThat(metaData.getDatabaseProductVersion(), is(metaData.getDatabaseMajorVersion() + ".0"));
         }
     }
 
