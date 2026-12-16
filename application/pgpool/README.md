@@ -20,7 +20,7 @@ all over again.
   configurations for CrateDB and Pgpool-II, and a few task definitions
   to invoke operations on the software stack:
 
-  - `provision-functions`: Add missing function stubs to satisfy Pgpool-II.
+  - `provision-functions`: Add a missing function stub to satisfy Pgpool-II.
   - `cratedb-query-data`: Submit a query to CrateDB.
   - `pgpool-query-data`: Submit a query to the Pgpool query cache.
 
