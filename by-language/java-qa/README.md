@@ -11,7 +11,7 @@ Ported from https://github.com/crate/crate-qa/pull/278.
 - To have more integration tests, and keep them, running against CrateDB nightly.
 - To constantly monitor that corresponding test cases don't break, even when
   underlying software versions change. In this case, regular updates to `pom.xml`
-  will be driven by GitHub's Dependabot, and Java versions can be added as they
+  will be driven by Renovate, and Java versions can be added as they
   become available on runners or through corresponding setup recipes.
 
 
