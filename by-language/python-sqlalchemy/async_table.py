@@ -6,14 +6,18 @@ Example program to demonstrate how to connect to CrateDB using its SQLAlchemy
 dialect, and exercise a few basic examples using the low-level table API, in
 asynchronous mode.
 
-Both the PostgreSQL drivers `asyncpg` and `psycopg` can be used.
-The corresponding SQLAlchemy dialect identifiers are::
+Asynchronous mode uses the PostgreSQL wire protocol, with the `psycopg` driver.
+The corresponding SQLAlchemy connection string is::
 
-    # PostgreSQL protocol on port 5432, using `asyncpg`
-    crate+asyncpg://crate@localhost:5432/doc
-
-    # PostgreSQL protocol on port 5432, using `psycopg`
+    # PostgreSQL protocol on port 5432
     crate+psycopg://crate@localhost:5432/doc
+
+The `crate+psycopg://` dialect is experimental. It needs the `psycopg` extra::
+
+    pip install 'sqlalchemy-cratedb[psycopg]'
+
+The HTTP dialect `crate://` has no asynchronous mode, and
+`create_async_engine("crate://...")` raises an error.
 
 Synopsis
 ========
@@ -22,14 +26,8 @@ Synopsis
     # Run CrateDB
     docker run --rm -it --publish=4200:4200 --publish=5432:5432 crate
 
-    # Use PostgreSQL protocol, with `asyncpg`
-    python async_table.py asyncpg
-
     # Use PostgreSQL protocol, with asynchronous support of `psycopg`
     python async_table.py psycopg
-
-    # Use with both variants
-    python async_table.py asyncpg psycopg
 
 """
 import asyncio
@@ -39,12 +37,17 @@ from functools import lru_cache
 
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy_cratedb.support import arefresh_table
+
+DSN = {
+    "psycopg": "crate+psycopg://crate@localhost:5432/doc",
+}
 
 
 class AsynchronousTableExample:
     """
     Demonstrate the CrateDB SQLAlchemy dialect in asynchronous mode,
-    using the `asyncpg` and `psycopg` drivers.
+    using the `psycopg` driver.
     """
 
     def __init__(self, dsn: str):
@@ -56,7 +59,7 @@ class AsynchronousTableExample:
         """
         Provide an SQLAlchemy engine object.
         """
-        return create_async_engine(self.dsn, isolation_level="AUTOCOMMIT", echo=True)
+        return create_async_engine(self.dsn, echo=True)
 
     @property
     @lru_cache
@@ -68,7 +71,7 @@ class AsynchronousTableExample:
         return sa.Table(
             "testdrive",
             metadata,
-            sa.Column("x", sa.Integer, primary_key=True, autoincrement=False),
+            sa.Column("x", sa.Integer, primary_key=True),
             sa.Column("y", sa.Integer),
         )
 
@@ -91,7 +94,7 @@ class AsynchronousTableExample:
         Run the whole recipe, returning the result from the "read" step.
         """
         await self.create()
-        await self.insert(sync=True)
+        await self.insert()
         return await self.read()
 
     async def create(self):
@@ -101,25 +104,22 @@ class AsynchronousTableExample:
         await self.conn_run_sync(self.table.drop, checkfirst=True)
         await self.conn_run_sync(self.table.create)
 
-    async def insert(self, sync: bool = False):
+    async def insert(self):
         """
-        Write data from the database, taking CrateDB-specific `REFRESH TABLE` into account.
+        Write data to the database, taking CrateDB-specific `REFRESH TABLE` into account.
         """
-        async with self.engine.begin() as conn:
-            stmt = self.table.insert().values(x=1, y=42)
-            await conn.execute(stmt)
-            stmt = self.table.insert().values(x=2, y=42)
-            await conn.execute(stmt)
-            if sync and self.dsn.startswith("crate"):
-                await conn.execute(sa.text("REFRESH TABLE testdrive;"))
+        async with self.engine.connect() as conn:
+            await conn.execute(self.table.insert(), [{"x": 1, "y": 42}, {"x": 2, "y": 42}])
+            # Make the new rows visible to the next query.
+            await arefresh_table(conn, self.table)
 
     async def read(self):
         """
         Read data from the database.
         """
-        async with self.engine.begin() as conn:
-            cursor = await conn.execute(sa.text("SELECT * FROM testdrive;"))
-            return cursor.fetchall()
+        async with self.engine.connect() as conn:
+            result = await conn.execute(sa.select(self.table).order_by(self.table.c.x))
+            return result.fetchall()
 
     async def reflect(self):
         """
@@ -129,23 +129,24 @@ class AsynchronousTableExample:
         # Optionally enable tracing SQLAlchemy calls.
         # self.trace()
 
-        def reflect(session):
+        def reflect(connection):
             """
             A function written in "synchronous" style that will be invoked
             within the asyncio event loop.
 
-            The session object passed is a traditional orm.Session object with
-            synchronous interface.
+            The connection object passed is a traditional `Connection` object
+            with synchronous interface.
 
             https://docs.sqlalchemy.org/en/20/_modules/asyncio/greenlet_orm.html
             """
             meta = sa.MetaData()
-            reflected_table = sa.Table("testdrive", meta, autoload_with=session)
+            reflected_table = sa.Table("testdrive", meta, autoload_with=connection)
             print("Table information:")
             print(f"Table:       {reflected_table}")
             print(f"Columns:     {reflected_table.columns}")
             print(f"Constraints: {reflected_table.constraints}")
             print(f"Primary key: {reflected_table.primary_key}")
+            return reflected_table
 
         return await self.conn_run_sync(reflect)
 
@@ -169,21 +170,20 @@ async def run_example(dsn: str):
     # It also includes a catalog inquiry at `table.drop(checkfirst=True)`.
     result = await example.run()
     print(result)
+    assert result == [(1, 42), (2, 42)], result
 
     # Reflect the table schema.
-    await example.reflect()
+    reflected_table = await example.reflect()
+    assert [column.name for column in reflected_table.columns] == ["x", "y"]
+
+    await example.engine.dispose()
 
 
 def run_drivers(drivers: t.List[str]):
     for driver in drivers:
-        if driver == "asyncpg":
-            dsn = "crate+asyncpg://crate@localhost:5432/doc"
-        elif driver == "psycopg":
-            dsn = "crate+psycopg://crate@localhost:5432/doc"
-        else:
+        if driver not in DSN:
             raise ValueError(f"Unknown driver: {driver}")
-
-        asyncio.run(run_example(dsn))
+        asyncio.run(run_example(DSN[driver]))
 
 
 if __name__ == "__main__":
