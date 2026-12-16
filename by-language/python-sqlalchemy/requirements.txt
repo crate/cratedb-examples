@@ -3,7 +3,4 @@ colorlog<7
 crate>=2.3.0
 pueblo>=0.1.0
 sqlalchemy>=2.0.52,<2.1
-
-# TODO: Use the released package again
-# sqlalchemy-cratedb[all,psycopg]>=0.46.0
-sqlalchemy-cratedb[all,psycopg] @ git+https://github.com/crate/sqlalchemy-cratedb.git@main
+sqlalchemy-cratedb[all,psycopg]>=0.46.0
