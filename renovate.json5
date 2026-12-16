@@ -7,6 +7,8 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
 
+  // Includes the Dependency Dashboard as central triage surface: everything pending
+  // is visible in one issue, without each item having to become a pull request first.
   extends: ["config:recommended"],
 
   // Only widen version ranges (`<2.1` -> `<2.2`); never raise lower bounds.
@@ -21,12 +23,13 @@
   prHourlyLimit: 4,
   minimumReleaseAge: "7 days",
 
-  // Central triage surface: everything pending is visible in one issue, without
-  // each item having to become a pull request first.
-  dependencyDashboard: true,
-  dependencyDashboardTitle: "Dependency Dashboard",
-
   labels: ["dependencies"],
+
+  // Also discover files like `kafka-compose.yml`. The default pattern only accepts
+  // names starting with `compose` or `docker-compose`; this one is added to it.
+  "docker-compose": {
+    managerFilePatterns: ["/(^|/)[^/]*-compose\\.ya?ml$/"],
+  },
 
   packageRules: [
     // One PR each instead of one per package.
@@ -43,17 +46,24 @@
 
     // CrateDB's own packages: no minimum age, so we learn about breakage first.
     // Must come after the generic groups above, because later rules win and
-    // `crate/crate` would otherwise end up in the "container images" group.
+    // `docker.io/crate/crate` would otherwise end up in the "container images" group.
     {
       matchPackageNames: [
         "crate",
         "crash",
         "cr8",
-        "sqlalchemy-cratedb",
+        "cratedb-about",
+        "cratedb-mcp",
         "cratedb-toolkit",
+        "dbt-cratedb2",
         "dlt-cratedb",
+        "mlflow-cratedb",
         "pueblo",
-        "crate/crate",
+        "pytest-cratedb",
+        "sqlalchemy-cratedb",
+        "io.crate:**",
+        "**/crate/crate",
+        "ghcr.io/crate/**",
       ],
       minimumReleaseAge: "0 days",
       groupName: "cratedb",
@@ -81,6 +91,8 @@
         "topic/serverless/**",
         "notebook/marimo/**",
         "framework/graphene/**",
+        "by-language/java-quarkus-panache/**",
+        "by-dataframe/spark/scala-http/**",
       ],
       dependencyDashboardApproval: true,
     },
