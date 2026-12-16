@@ -4,4 +4,4 @@ pandas==2.0.*
 pycaret-core<3.6
 pydantic<3
 sqlalchemy==2.1.*
-sqlalchemy-cratedb>=0.44.0
+sqlalchemy-cratedb>=0.45.0
