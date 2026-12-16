@@ -20,8 +20,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'org.postgresql:postgresql:42.7.14'
-    implementation 'io.crate:crate-jdbc:2.7.0'
+    implementation 'org.postgresql:postgresql:42.7.15'
+    implementation 'io.crate:crate-jdbc:2.8.0'
     implementation 'org.slf4j:slf4j-api:2.0.20'
     implementation 'org.slf4j:slf4j-simple:2.0.20'
     testImplementation 'junit:junit:4.13.2'

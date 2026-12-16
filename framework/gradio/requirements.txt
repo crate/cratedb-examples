@@ -1,2 +1,2 @@
 gradio==6.*
-sqlalchemy-cratedb>=0.44.0
+sqlalchemy-cratedb>=0.45.0
