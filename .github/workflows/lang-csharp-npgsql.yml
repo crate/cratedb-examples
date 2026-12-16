@@ -76,11 +76,11 @@ jobs:
     steps:
 
       - name: Acquire sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up .NET ${{ matrix.dotnet-version }}
         id: dotnet
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ matrix.dotnet-version }}
 

@@ -39,19 +39,20 @@ jobs:
         os:
           - 'ubuntu-latest'
         python-version:
-          - '3.8'
+          - '3.10'
           - '3.14'
         cratedb-version:
           - 'nightly'
 
     env:
+      CRATEDB_VERSION: ${{ matrix.cratedb-version }}
       PIP_PRE: true
       UV_PRERELEASE: allow
 
     steps:
 
       - name: Acquire sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7
