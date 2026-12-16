@@ -43,13 +43,22 @@ The ``insert`` example programs are about efficient data loading::
     time python insert_efficient.py cratedb batched
 
 The ``sync`` and ``async`` example programs demonstrate SQLAlchemy's
-low-level table/core API using both the HTTP-based transport driver
-using ``urllib3``, as well as the canonical ``asyncpg`` and ``psycopg3``
-drivers using the PostgreSQL wire protocol::
+low-level table/core API, and its ORM in asynchronous mode. They use the
+HTTP-based dialect ``crate://``, and the experimental ``crate+psycopg://``
+dialect over the PostgreSQL wire protocol with ``psycopg`` 3. Asynchronous
+mode, ``create_async_engine()`` and ``AsyncSession``, needs
+``crate+psycopg://``::
 
-    time python sync_table.py urllib3 psycopg
-    time python async_table.py asyncpg psycopg
-    time python async_streaming.py asyncpg psycopg
+    time python sync_table.py http psycopg
+    time python async_table.py psycopg
+    time python async_streaming.py psycopg
+    time python async_orm.py psycopg
+
+``crate+psycopg://`` needs the ``psycopg`` extra of the dialect package::
+
+    pip install 'sqlalchemy-cratedb[psycopg]'
+
+See `asyncio and the PostgreSQL wire protocol`_ in the dialect's documentation.
 
 
 .. TIP::
@@ -67,4 +76,5 @@ To test the accompanied example programs all at once, invoke the software tests:
     pytest
 
 
+.. _asyncio and the PostgreSQL wire protocol: https://cratedb.com/docs/sqlalchemy-cratedb/psycopg.html
 .. _CrateDB: https://github.com/crate/crate
