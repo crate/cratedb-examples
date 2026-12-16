@@ -67,7 +67,10 @@ services:
   # Operational tasks
   # -----------------
 
-  # CrateDB lacks two functions which can easily be substituted using UDFs.
+  # Pgpool-II probes for `pgpool_regclass()` using `has_function_privilege()`.
+  # CrateDB 6.5 provides the latter, but raises an error when the function to be
+  # inspected does not exist, so provide a stub. Pgpool-II only checks for its
+  # existence here, so the return value is not significant.
   provision-functions:
     image: docker.io/crate/crate:6.5.3
     entrypoint: /bin/bash -c
@@ -75,15 +78,10 @@ services:
       - |
         crash --hosts "http://cratedb:4200" <<SQL
 
-        CREATE OR REPLACE FUNCTION pg_catalog.has_function_privilege(string, string, string)
-        RETURNS BOOLEAN
+        CREATE OR REPLACE FUNCTION pg_catalog.pgpool_regclass(text)
+        RETURNS INTEGER
         LANGUAGE JAVASCRIPT
-        AS 'function has_function_privilege(foo, bar, baz) { return true; }';
-
-        CREATE OR REPLACE FUNCTION pg_catalog.pg_is_in_recovery()
-        RETURNS BOOLEAN
-        LANGUAGE JAVASCRIPT
-        AS 'function pg_is_in_recovery() { return false; }';
+        AS 'function pgpool_regclass(name) { return 0; }';
 
         SQL
     deploy:
