@@ -14,7 +14,7 @@
 docker compose up --detach --wait
 
 # Polyfill a missing function in CrateDB.
-# BACKEND Error: "Unknown function: pg_catalog.has_function_privilege('crate', 'pgpool_regclass(cstring)', 'execute')"
+# BACKEND Error: "Function: 'pgpool_regclass(cstring)' does not exist"
 docker compose run --rm provision-functions
 
 # Query data from CrateDB.

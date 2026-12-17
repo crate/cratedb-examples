@@ -8,10 +8,10 @@ using its PostgreSQL interface [3].
 """
 
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = [
 #     "connectorx<0.5",
-#     "pandas>2,<3",
+#     "pandas>2,<4",
 # ]
 # ///
 
