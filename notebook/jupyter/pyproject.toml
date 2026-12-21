@@ -78,7 +78,7 @@ dynamic = [
 ]
 dependencies = [
   "csvkit<3",
-  "jupysql<0.11",
+  "jupysql<0.12",
   "matplotlib<4",
   "pandas<3",
   "polars<2",
