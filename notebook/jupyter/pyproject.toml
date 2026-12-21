@@ -96,7 +96,7 @@ optional-dependencies.develop = [
 ]
 optional-dependencies.docs = [
   "furo",
-  "myst-nb<1.2",
+  "myst-nb<1.5",
   "sphinx-autobuild==2021.3.14", # Newer versions stopped "watching" appropriately?
   "sphinx-copybutton",
   "sphinx-design-elements<1",
