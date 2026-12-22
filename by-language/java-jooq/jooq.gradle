@@ -35,7 +35,7 @@ repositories {
 apply plugin: nu.studer.gradle.jooq.JooqPlugin
 
 dependencies {
-    jooqGenerator 'org.postgresql:postgresql:42.5.1'
+    jooqGenerator 'org.postgresql:postgresql:42.7.15'
     jooqGenerator 'org.jooq:jooq-meta-extensions:3.17.7'
 }
 
