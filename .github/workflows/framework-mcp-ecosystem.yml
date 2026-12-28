@@ -89,5 +89,8 @@ jobs:
       - name: Install utilities
         run: uv pip install --requirements=requirements.txt
 
+      - name: Install DBHub
+        run: npm exec --yes --package=@bytebase/dbhub@0.19.1 -- true
+
       - name: Validate framework/mcp-ecosystem
         run: ngr test framework/mcp-ecosystem

@@ -9,15 +9,18 @@ from pueblo.mcp.client import McpConversation
 
 
 # Create server parameters for stdio connection.
+# The `jdbc@quarkiverse/quarkus-mcp-servers` launcher always loads the newest
+# PostgreSQL JDBC driver. CrateDB cannot parse the catalog queries of 42.7.15.
 server_params = StdioServerParameters(
     command="jbang",
     args=[
-        # "--quiet",
         "run",
         "--java=21",
-        "jdbc@quarkiverse/quarkus-mcp-servers",
-        "jdbc:postgresql://localhost:5432/doc",
-        "-u", "crate"],
+        "--deps=org.postgresql:postgresql:42.7.14",
+        "-Djdbc.url=jdbc:postgresql://localhost:5432/doc",
+        "-Djdbc.user=crate",
+        "https://github.com/quarkiverse/quarkus-mcp-servers/releases/download/early-access/mcp-server-jdbc.jar",
+    ],
     env=None,
 )
 
