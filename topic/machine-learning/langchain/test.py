@@ -113,11 +113,11 @@ def test_agent_with_mcp(cratedb, capsys, monkeypatch):
     monkeypatch.syspath_prepend(HERE)
     import agent_with_mcp
 
-    create_react_agent = agent_with_mcp.create_react_agent
+    create_agent = agent_with_mcp.create_agent
     monkeypatch.setattr(
         agent_with_mcp,
-        "create_react_agent",
-        lambda **kwargs: create_react_agent(**{**kwargs, "model": ScriptedToolModel()}),
+        "create_agent",
+        lambda **kwargs: create_agent(**{**kwargs, "model": ScriptedToolModel()}),
     )
 
     agent_with_mcp.main()

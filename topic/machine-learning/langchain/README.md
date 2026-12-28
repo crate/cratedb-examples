@@ -92,7 +92,7 @@ and [CrateDB].
 
 - `agent_with_mcp.py` [![Open on GitHub](https://img.shields.io/badge/Open%20on-GitHub-lightgray?logo=GitHub)](agent_with_mcp.py)
 
-  This example illustrates how to use LangGraph and the `langchain-mcp-adapters`
+  This example illustrates how to use LangChain and the `langchain-mcp-adapters`
   package to implement an LLM agent that is connecting to the CrateDB MCP server.
   The demo program performs Text-to-SQL on timeseries data stored in a CrateDB table.
 
