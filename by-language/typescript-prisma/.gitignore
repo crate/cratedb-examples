@@ -1,0 +1,4 @@
+node_modules
+package-lock.json
+src/prisma/contract.json
+src/prisma/contract.d.ts
