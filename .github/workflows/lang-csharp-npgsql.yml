@@ -63,6 +63,12 @@ jobs:
           - dotnet-version: '11.x'
             npgsql-version: '9.*'
 
+          # Npgsql 11 needs .NET 10 and higher.
+          - dotnet-version: '8.x'
+            npgsql-version: 'prerelease'
+          - dotnet-version: '9.x'
+            npgsql-version: 'prerelease'
+
     # https://docs.github.com/en/free-pro-team@latest/actions/guides/about-service-containers
     services:
       cratedb:
