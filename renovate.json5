@@ -77,6 +77,13 @@
       enabled: false,
     },
 
+    // CrateDB cannot parse the catalog queries of PostgreSQL JDBC 42.7.15,
+    // see https://github.com/crate/crate/issues/20837.
+    {
+      matchPackageNames: ["org.postgresql:postgresql"],
+      allowedVersions: "(,42.7.15)",
+    },
+
     // Re-enable when they have CI.
     {
       matchFileNames: ["framework/flink/kafka-jdbcsink-python/**"],
