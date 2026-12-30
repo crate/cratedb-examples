@@ -54,7 +54,7 @@ async def amain():
 
     QUERY_STR = os.getenv("DEMO_QUERY", "What is the average value for sensor 1?")
     response = await agent.ainvoke({"messages": QUERY_STR})
-    answer = response["messages"][-1].content
+    answer = response["messages"][-1].text
 
     print("Query was:", QUERY_STR)
     print("Answer was:", answer)
