@@ -89,7 +89,7 @@ optional-dependencies.all = [
   "cratedb-jupyter-examples[docs,develop,test]",
 ]
 optional-dependencies.develop = [
-  "poethepoet<0.33",
+  "poethepoet<0.50",
   "pyproject-fmt<2.6",
   "ruff<0.9",
   "validate-pyproject<0.24",
