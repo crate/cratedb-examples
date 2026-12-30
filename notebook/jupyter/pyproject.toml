@@ -90,7 +90,7 @@ optional-dependencies.all = [
 ]
 optional-dependencies.develop = [
   "poethepoet<0.50",
-  "pyproject-fmt<2.6",
+  "pyproject-fmt<2.32",
   "ruff<0.18",
   "validate-pyproject<0.24",
 ]
