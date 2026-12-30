@@ -34,7 +34,7 @@ services:
       context: .
       dockerfile_inline: |
         FROM docker.io/rust:slim-trixie
-        RUN apt-get update && apt-get install --yes jq g++ libssl-dev pkg-config unixodbc-dev wget
+        RUN apt-get update && apt-get install --yes jq g++ libssl-dev make perl pkg-config unixodbc-dev wget
         RUN cargo install --git https://github.com/alrpal/TinyETL.git --branch master -j default
     entrypoint: ["/bin/sh", "-c"]
     command: >
@@ -76,7 +76,7 @@ services:
       context: .
       dockerfile_inline: |
         FROM docker.io/rust:slim-trixie
-        RUN apt-get update && apt-get install --yes jq g++ libssl-dev pkg-config unixodbc-dev wget
+        RUN apt-get update && apt-get install --yes jq g++ libssl-dev make perl pkg-config unixodbc-dev wget
         RUN cargo install --git https://github.com/alrpal/TinyETL.git --branch master -j default
     entrypoint: ["/bin/sh", "-c"]
     command: >
