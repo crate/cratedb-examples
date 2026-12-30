@@ -92,7 +92,7 @@ optional-dependencies.develop = [
   "poethepoet<0.50",
   "pyproject-fmt<2.6",
   "ruff<0.18",
-  "validate-pyproject<0.24",
+  "validate-pyproject<0.28",
 ]
 optional-dependencies.docs = [
   "furo",
