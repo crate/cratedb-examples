@@ -34,7 +34,7 @@ Use OpenAI GPT, executing a single prompt.
 llm prompt --model gpt-6-luna --option reasoning_effort none --option temperature 0.0 \
   --fragment https://cdn.crate.io/about/v1/llms-full.txt \
   --system-fragment https://cdn.crate.io/about/v1/instructions-general.md \
-  "CrateDB does not seem to provide an AUTOINCREMENT feature?"
+  "CrateDB does not seem to provide an AUTOINCREMENT feature? Which alternatives does it offer?"
 ```
 Use OpenAI GPT, holding an ongoing chat.
 ```shell
