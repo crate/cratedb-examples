@@ -149,7 +149,7 @@ if user_input:
 
     with st.spinner("Thinking..."):
         response = client_ai.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model="gpt-6-luna",
             messages=st.session_state.conversation
         )
         reply = response.choices[0].message.content
