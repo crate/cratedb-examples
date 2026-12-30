@@ -10,7 +10,7 @@ $XONSH_SHOW_TRACEBACK = True
 # OpenAI GPT
 # ----------
 response=$(
-  llm prompt --model gpt-4.1 --option temperature 0.0 --no-stream \
+  llm prompt --model gpt-6-luna --option reasoning_effort none --option temperature 0.0 --no-stream \
     --fragment https://cdn.crate.io/about/v1/llms-full.txt \
     --system-fragment https://cdn.crate.io/about/v1/instructions-general.md \
     "CrateDB does not seem to provide an AUTOINCREMENT feature?"

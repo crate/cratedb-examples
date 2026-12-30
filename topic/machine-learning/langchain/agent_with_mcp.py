@@ -47,7 +47,7 @@ async def amain():
     tools = await client.get_tools()
     agent = create_agent(
         # Model names change over time. Check the provider's current list before running.
-        model="openai:gpt-4.1",
+        model="openai:gpt-6-luna",
         tools=tools,
         system_prompt=GeneralInstructions().render(),
     )

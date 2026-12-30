@@ -31,14 +31,14 @@ export OPENAI_API_KEY=<YOUR_OPENAI_API_KEY>
 
 Use OpenAI GPT, executing a single prompt.
 ```shell
-llm prompt --model gpt-4.1 --option temperature 0.0 \
+llm prompt --model gpt-6-luna --option reasoning_effort none --option temperature 0.0 \
   --fragment https://cdn.crate.io/about/v1/llms-full.txt \
   --system-fragment https://cdn.crate.io/about/v1/instructions-general.md \
   "CrateDB does not seem to provide an AUTOINCREMENT feature?"
 ```
 Use OpenAI GPT, holding an ongoing chat.
 ```shell
-llm chat --model gpt-4.1 --option temperature 0.0 \
+llm chat --model gpt-6-luna --option reasoning_effort none --option temperature 0.0 \
   --fragment https://cdn.crate.io/about/v1/llms-full.txt \
   --system-fragment https://cdn.crate.io/about/v1/instructions-general.md
 ```

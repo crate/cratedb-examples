@@ -20,10 +20,10 @@ fi
 
 # Check for a canonical available model to validate that Open WebUI configuration worked.
 http ${OPEN_WEBUI_URL}/api/models Authorization:"Bearer $token" refresh==true | \
-    grep '"id":"gpt-4.1"' >/dev/null 2>&1 || {
-        echo "ERROR: Model gpt-4.1 not available"
+    grep '"id":"gpt-6-luna"' >/dev/null 2>&1 || {
+        echo "ERROR: Model gpt-6-luna not available"
         exit 1
     }
 
-echo "gpt-4.1 model found"
+echo "gpt-6-luna model found"
 echo "Ready."

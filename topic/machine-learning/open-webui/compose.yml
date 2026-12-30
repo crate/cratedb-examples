@@ -72,7 +72,7 @@ services:
       ENABLE_SIGNUP: "false"
       ENABLE_LOGIN_FORM: "false"
       WEBUI_AUTH: "false"
-      DEFAULT_MODELS: "gpt-4.1"
+      DEFAULT_MODELS: "gpt-6-luna"
       DEFAULT_USER_ROLE: "admin"
       ENABLE_CHANNELS: "true"
       RESPONSE_WATERMARK: "This text is AI generated"
