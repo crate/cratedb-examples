@@ -1,0 +1,26 @@
+// use prisma-8
+
+capabilities {
+  +postgresDriver
+}
+
+namespace doc {
+  model User {
+    id    String  @id @onCreate(uuid())
+    email String
+    name  String?
+    posts Post[]
+
+    @@map("prisma_users")
+  }
+
+  model Post {
+    id        String  @id @onCreate(uuid())
+    title     String
+    published Boolean
+    authorId  String  @map("author_id")
+    author    User    @relation(fields: [authorId], references: [id])
+
+    @@map("prisma_posts")
+  }
+}

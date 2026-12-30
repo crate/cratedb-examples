@@ -1,0 +1,22 @@
+{
+  "name": "cratedb-typescript-prisma",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.11"
+  },
+  "scripts": {
+    "contract": "prisma contract emit",
+    "prestart": "npm run contract",
+    "start": "node src/main.ts",
+    "pretest": "npm run contract",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@prisma/orm-postgres": "^8.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "prisma": "^8.0.1"
+  }
+}
