@@ -1,4 +1,6 @@
 # Turbodbc wants NumPy and PyArrow to be installed upfront.
 numpy>=2
-pyarrow<24
+# Turbodbc is compiled against the newest PyArrow its build requirements allow,
+# and needs the same version at runtime. Keep the upper limit in sync with them.
+pyarrow>=26.0.1,<27
 wheel
