@@ -89,7 +89,7 @@ defmodule CrateDBTest do
     {:ok, result} = P.query(var!(context)[:pid], "
         SELECT id
         FROM testdrive.elixir
-        WHERE knn_match(data, ?, 2)
+        WHERE knn_match(data, ?, 3)
         ORDER BY VECTOR_SIMILARITY(data, ?) DESC
         LIMIT 3;
         ", [[0.1, 0.2, 0.3], [0.1, 0.2, 0.3]])
