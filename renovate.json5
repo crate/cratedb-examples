@@ -84,6 +84,14 @@
       allowedVersions: "(,42.7.15)",
     },
 
+    // Turbodbc needs the PyArrow version it is compiled against,
+    // see `by-language/python-turbodbc/requirements-prereq.txt`.
+    {
+      matchFileNames: ["by-language/python-turbodbc/**"],
+      matchPackageNames: ["pyarrow"],
+      allowedVersions: "<27",
+    },
+
     // Re-enable when they have CI.
     {
       matchFileNames: ["framework/flink/kafka-jdbcsink-python/**"],

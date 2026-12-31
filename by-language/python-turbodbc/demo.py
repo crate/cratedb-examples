@@ -8,7 +8,7 @@ Example program connecting to CrateDB [1] using turbodbc [2].
 import os
 import sys
 
-from turbodbc import connect
+from turbodbc import connect, make_options
 
 
 def main():
@@ -40,7 +40,11 @@ def main():
         f"Driver={driver_file};Server=localhost;Port=5432;Database=testdrive;Uid=crate;Pwd=;"
     )
     print(f"INFO: Connecting to '{connection_string}'")
-    connection = connect(connection_string=connection_string)
+
+    # CrateDB does not support transactions. Without autocommit, the ODBC driver
+    # opens one and sends `SAVEPOINT` statements, which CrateDB rejects.
+    options = make_options(autocommit=True)
+    connection = connect(connection_string=connection_string, turbodbc_options=options)
     print()
 
     # Query `sys.summits`.
