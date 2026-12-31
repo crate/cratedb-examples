@@ -101,7 +101,7 @@ Configure either OpenAI GPT,
 ```bash
 export OPENAI_API_KEY=<YOUR_OPENAI_API_KEY>
 # Model names change over time. Check the provider's current list before running.
-export LLM_MODEL=gpt-4.1
+export LLM_MODEL=gpt-6-luna
 ```
 ... or Ollama, either on runpod,
 ```bash

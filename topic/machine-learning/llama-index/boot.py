@@ -34,6 +34,8 @@ def configure_llm(debug: bool = False) -> Tuple[LLM, BaseEmbedding]:
         llm = OpenAI(
             model=llm_model,
             temperature=0.0,
+            # GPT-6 Luna rejects tool calls in Chat Completions unless reasoning is off.
+            reasoning_effort="none",
             api_key=os.getenv("OPENAI_API_KEY"),
         )
     elif llm_backend == "azure":

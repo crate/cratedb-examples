@@ -47,14 +47,14 @@ async def amain():
     tools = await client.get_tools()
     agent = create_agent(
         # Model names change over time. Check the provider's current list before running.
-        model="openai:gpt-4.1",
+        model="openai:gpt-6-luna",
         tools=tools,
         system_prompt=GeneralInstructions().render(),
     )
 
     QUERY_STR = os.getenv("DEMO_QUERY", "What is the average value for sensor 1?")
     response = await agent.ainvoke({"messages": QUERY_STR})
-    answer = response["messages"][-1].content
+    answer = response["messages"][-1].text
 
     print("Query was:", QUERY_STR)
     print("Answer was:", answer)

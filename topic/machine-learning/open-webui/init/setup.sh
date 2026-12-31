@@ -39,6 +39,7 @@ http --ignore-stdin ${OPEN_WEBUI_URL}/api/v1/tools/ Authorization:"Bearer $token
 http --ignore-stdin ${OPEN_WEBUI_URL}/api/v1/users/user/settings/update Authorization:"Bearer $token" \
     ui[system]="$( cratedb-mcp show-prompt )" \
     ui[params][function_calling]="native" \
+    ui[params][reasoning_effort]="none" \
     ui[params][temperature]:=0.0 \
     ui[notificationEnabled]="true"
 
@@ -48,7 +49,7 @@ http --ignore-stdin ${OPEN_WEBUI_URL}/api/v1/configs/tool_servers Authorization:
 
 # Configure chat model.
 http --ignore-stdin ${OPEN_WEBUI_URL}/api/v1/configs/models Authorization:"Bearer $token" \
-    DEFAULT_MODELS="gpt-4.1" MODEL_ORDER_LIST="[]"
+    DEFAULT_MODELS="gpt-6-luna" MODEL_ORDER_LIST="[]"
 
 # Configure embedding model.
 http --ignore-stdin ${OPEN_WEBUI_URL}/api/v1/retrieval/embedding/update Authorization:"Bearer $token" \
