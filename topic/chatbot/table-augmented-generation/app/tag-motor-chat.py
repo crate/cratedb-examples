@@ -267,7 +267,7 @@ After query execution, explain result in simple language.
         start_epoch, end_epoch = parse_date_filter(user_input)
 
         response = client_ai.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model="gpt-6-luna",
             messages=conversation
         )
         reply = response.choices[0].message.content
@@ -358,7 +358,7 @@ After query execution, explain result in simple language.
                 # Default to LLM explanation
                 else:
                     explanation = client_ai.chat.completions.create(
-                        model="gpt-3.5-turbo",
+                        model="gpt-6-luna",
                         messages=conversation
                     )
                     print(f"\n💡 Explanation:\n{explanation.choices[0].message.content}")
